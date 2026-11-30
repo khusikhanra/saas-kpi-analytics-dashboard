@@ -64,11 +64,9 @@ createdb saas_kpi_dashboard
 psql -d saas_kpi_dashboard -f sql/saas_kpi_analytics.sql
 ```
 
-The script creates the table, loads `data/Cleaned_SaaS_Metrics.csv`, builds the views and finishes with a self-check. Success looks like this:
+The script creates the table, loads `data/Cleaned_SaaS_Metrics.csv`, builds the views and finishes with a self-check. Success looks like this (real output):
 
-```
-NOTICE:  OK: 7315 rows, 60 months, final MRR 4192220.0000
-```
+![Terminal output of the SQL script ending in an OK self-check, followed by the last two rows of view_executive_kpis](docs/images/12_sql_self_check.png)
 
 It is safe to re-run, and it stops at the first error. Then explore:
 
@@ -94,14 +92,7 @@ Open `pbix/SaaS_Executive_KPI_Dashboard.pbix` in Power BI Desktop. The data is e
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    X["Excel model<br/>8 sheets"] -->|"scripts/build_clean_csv.py"| C[("Cleaned_SaaS_Metrics.csv<br/>7,315 rows")]
-    C -->|"psql COPY"| P[("PostgreSQL<br/>saas_metrics + 6 views")]
-    C --> S["Streamlit app.py"]
-    P -->|"Power Query import"| B["Power BI .pbix<br/>88 measures, 5 pages"]
-    H["Hand-defined tables inside the .pbix<br/>segments, funnel, cash bridge"] --> B
-```
+![Data flow: Excel model to build script to CSV, then PostgreSQL and Streamlit; Power BI imports PostgreSQL plus hand-defined tables](docs/images/01_architecture.png)
 
 | Stage | Artifact | What happens |
 |---|---|---|
@@ -238,6 +229,8 @@ The `.pbix` in this repo is **exactly as built; nothing was patched**. Its seman
 | 7 | **Some measures are broken or misnamed.** | `NRR %` and `SaaS Quick Ratio` read `(+) New MRR` / `(–) Churned MRR`, which are not in the dataset, so they evaluate to 0. A measure named `Gross Profit` is `[SaaS LTV] − [Blended CAC]`. | Wrong or misleading if surfaced. |
 | 8 | **Mixed currency and a mislabeled trend.** | Unit Economics shows ₹ with Indian digit grouping; other pages use $ or no symbol. The "Trailing 12 Months" chart plots 4 hand-defined dates (Jan–Apr 2025). | Inconsistent presentation. |
 | 9 | **Refresh is unsupported.** | Queries target `localhost` / `saas_kpi_dashboard`. The model expects ISO **text** dates and two extra columns on `view_monthly_revenue` (`Cohort Month`, `Months Elapsed`) that no script in this repo creates. | The file opens with embedded data, but a refresh against a database built from `sql/` needs remapping. |
+
+![Bar comparison of seven dashboard cards against the model's own values for Dec 2028](docs/images/11_audit_cards_vs_model.png)
 
 None of this changes the pipeline's output (the CSV and SQL views are verified), but findings 2 to 4 should be fixed before the report is shown as an executive artifact.
 
