@@ -1,4 +1,4 @@
-<img width="2800" height="680" alt="00_hero_banner" src="https://github.com/user-attachments/assets/00d4e842-d4ac-4730-821e-73a636bc6999" />
+![SaaS Executive KPI Analytics: Excel model to Python ETL to PostgreSQL to Power BI](docs/images/00_hero_banner.png)
 
 <div align="center">
 
@@ -64,9 +64,11 @@ createdb saas_kpi_dashboard
 psql -d saas_kpi_dashboard -f sql/saas_kpi_analytics.sql
 ```
 
-The script creates the table, loads `data/Cleaned_SaaS_Metrics.csv`, builds the views and finishes with a self-check. Success looks like this (real output):
+The script creates the table, loads `data/Cleaned_SaaS_Metrics.csv`, builds the views and finishes with a self-check. The last line of output should read:
 
-![Terminal output of the SQL script ending in an OK self-check, followed by the last two rows of view_executive_kpis](docs/images/12_sql_self_check.png)
+```
+psql:sql/saas_kpi_analytics.sql:199: NOTICE:  OK: 7315 rows, 60 months, final MRR 4192220.0000
+```
 
 It is safe to re-run, and it stops at the first error. Then explore:
 
@@ -177,37 +179,24 @@ Sample output for the final month (`SELECT * FROM view_executive_kpis ORDER BY d
 
 ## The Power BI report
 
-Five pages, captured from Power BI Desktop. They show the report **as shipped (v1), including the issues documented in the [audit](#audit-of-the-shipped-power-bi-report-v1)**, so do not read the headline cards as model outputs.
+The report has five pages: Executive Summary, Revenue & Subscribers, Unit Economics, Financials & Cash Flow, and About / Info. The Executive Summary is shown below **as shipped (v1), including the issues documented in the [audit](#audit-of-the-shipped-power-bi-report-v1)**, so do not read its headline cards as model outputs. Open the `.pbix` to see the other pages.
 
-<details>
-<summary><b>Show the 5 page screenshots</b></summary>
+![Executive Summary page of the Power BI report: KPI cards, MRR and subscriber trends, revenue vs expenses, revenue composition and key insights](docs/images/02_dashboard_executive_summary.png)
 
-**1 · Executive Summary**: KPI cards, MRR and subscriber trends, revenue vs. expenses, a health-score gauge and generated insight text.
-![Executive Summary page](docs/images/02_dashboard_executive_summary.png)
+### How the model is wired
 
-**2 · Revenue & Subscribers**: plan revenue mix, cohort retention heatmap, plan/region treemap, insights table.
-![Revenue and Subscribers page](docs/images/03_dashboard_revenue_subscribers.png)
 
-**3 · Unit Economics & Efficiency**: LTV/CAC trend, lead-to-paid funnel, CAC by channel, per-segment table.
-![Unit Economics page](docs/images/04_dashboard_unit_economics.png)
-
-**4 · Financials & Cash Flow**: margin, OpEx, burn and runway cards, a revenue/OpEx/burn chart and a cash bridge waterfall.
-![Financials and Cash Flow page](docs/images/05_dashboard_financials_cashflow.png)
-
-**5 · About / Info**: in-product documentation and credits.
-![About page](docs/images/06_dashboard_about_info.png)
-
-</details>
+The four extra views join `view_executive_kpis` one-to-one on `date`, and `saas_metrics` joins it many-to-one. The six hand-defined tables have no relationships, so the Date slicer does not filter them.
 
 ### What is real and what is illustrative
 
 | Element | Source | Status |
 |---|---|---|
-| MRR / subscriber **trend charts** | `saas_metrics` | Derived from the model |
-| Plan revenue (monthly vs annual) | `saas_metrics` | Derived from the model |
+| MRR / subscriber **trend charts** | `saas_metrics` | Derived from the model, but plotted at 4× (finding 2) |
+| Plan revenue (monthly vs annual) | `view_monthly_revenue` | Derived from the model; the Executive donut says "This Year" but shows 5-year totals (finding 8) |
 | Customer segments, channels, lead-to-paid funnel | `Unit Economics Data` (6 hand-defined rows) | Illustrative |
 | Cash bridge waterfall | `Cash_Bridge_Table` (5 hand-defined rows) | Illustrative |
-| Plan tiers (Starter / Professional / Enterprise / Custom) | `Plan Revenue Distribution` = MRR × 45/30/15/10% | Illustrative; the model has only two plans |
+| Plan tiers (Starter / Professional / Enterprise / Custom) | `Plan Revenue Distribution` = Total MRR × 45/30/15/10%; the treemap's $88.82M + $59.21M + $29.61M + $19.74M = the inflated $197.38M | Illustrative; the model has only two plans |
 | Cohort retention heatmap | DAX: `1 − 0.05 × month index`, floor 5% | Synthetic formula, not measured retention |
 | `Fin_*` cards (OpEx, burn, runway, margins) | DAX literals | Hardcoded constants |
 | Insight text, health score | DAX over the above | Inherits the issues above |
@@ -221,16 +210,17 @@ The `.pbix` in this repo is **exactly as built; nothing was patched**. Its seman
 | # | Finding | Evidence | Effect |
 |---|---|---|---|
 | 1 | **The fact table is loaded twice.** | The imported `saas_metrics` has 14,630 rows, exactly 2 × 7,315. | Every `SUM`-based measure is doubled. |
-| 2 | **Executive cards sum a stock over time.** | `Total MRR` = `SUM` of `MRR` over all rows. $197.38M = 4 × $49.345M (60 months × 2 sheets × 2 loads). Active subscribers: 6.99M = 4 × 1.748M. | Cards show $197.38M and 6.99M. The real final month is **$4.19M** and **147,786**. |
+| 2 | **Cards and trend charts sum a stock over time and over duplicate rows.** | `Total MRR` = `SUM` of `MRR` over all rows. $197.38M = 4 × $49.345M (60 months × 2 sheets × 2 loads). Active subscribers: 6.99M = 4 × 1.748M. `Total ARR` = `Total MRR` × 12 = $2.37bn. The MRR and subscriber trend charts plot 4× the true monthly values (Dec 2028: $16.77M vs $4.19M; 591K vs 147.8K). `Total Net Income` of −$56.23M = 2 × the 60-month sum (−$28.12M). | Cards show $197.38M, $2.37bn, 6.99M and −$56.23M. The real final month is **$4.19M MRR** ($50.3M ARR) and **147,786** subscribers. |
 | 3 | **Unit Economics cards are implicit column sums.** | The cards bind to the columns with `Sum` aggregation, not to the `AVERAGE` measures. Sums of the 6 segment rows: CAC 8,500; LTV 57,010; LTV:CAC 35.40; payback 33.40. | A 35.4× LTV:CAC and 33.4-month payback, far outside the segment rows (4–8.2×, 3–7.2 months). Even `AVERAGE` would be unweighted. |
 | 4 | **The `Fin_*` measures are constants.** | `Fin_Total OpEx = 15200000`, `Fin_Monthly Burn Rate = 1800000`, `Fin_Cash Runway Mos = 18.5`, `Fin_Gross Margin % = 0.785`, `Fin_Net Margin % = -0.121`. | They cannot respond to any filter. The model says 86.0% gross margin, −31.0% net margin and $4.9M monthly OPEX in Dec 2028. |
 | 5 | **The "$18–20M burn" line is a stacking artifact.** | The stacked area chart stacks revenue + OpEx + burn: 1.2 + 15.2 + 1.8 = 18.2 and 3.3 + 15.2 + 1.8 = 20.3 ($M). | The label is the stack total, not a burn rate. The burn card ($1.8M) is simply the constant above. |
 | 6 | **Retention heatmap is not data.** | `Retention %` = `1.00 − (MonthIndex × 0.05)`, floored at 0.05. | Looks like cohort analysis but is a straight-line decay. |
 | 7 | **Some measures are broken or misnamed.** | `NRR %` and `SaaS Quick Ratio` read `(+) New MRR` / `(–) Churned MRR`, which are not in the dataset, so they evaluate to 0. A measure named `Gross Profit` is `[SaaS LTV] − [Blended CAC]`. | Wrong or misleading if surfaced. |
-| 8 | **Mixed currency and a mislabeled trend.** | Unit Economics shows ₹ with Indian digit grouping; other pages use $ or no symbol. The "Trailing 12 Months" chart plots 4 hand-defined dates (Jan–Apr 2025). | Inconsistent presentation. |
+| 8 | **Mixed currency and mislabeled visuals.** | Unit Economics shows ₹ with Indian digit grouping; other pages use $ or no symbol. The "Trailing 12 Months" chart plots 4 hand-defined dates (Jan–Apr 2025). The Executive Summary donut titled "Revenue Composition (This Year)" shows 5-year totals: $49.34M = $36.05M monthly plan + $13.29M annual plan. | Inconsistent or misleading labels. |
 | 9 | **Refresh is unsupported.** | Queries target `localhost` / `saas_kpi_dashboard`. The model expects ISO **text** dates and two extra columns on `view_monthly_revenue` (`Cohort Month`, `Months Elapsed`) that no script in this repo creates. | The file opens with embedded data, but a refresh against a database built from `sql/` needs remapping. |
 
 ![Bar comparison of seven dashboard cards against the model's own values for Dec 2028](docs/images/11_audit_cards_vs_model.png)
+
 
 None of this changes the pipeline's output (the CSV and SQL views are verified), but findings 2 to 4 should be fixed before the report is shown as an executive artifact.
 
@@ -327,10 +317,6 @@ Computed directly from `Cleaned_SaaS_Metrics.csv` with pandas, independent of Po
 | Net margin | −2,015% | **−31.0%** |
 | Burn multiple | n/a | **2.34×** (mean over 59 months: 11.6×) |
 | Ending cash | $0.94M | **$1.00M** |
-
-| MRR / ARR growth | Subscriber mix |
-|---|---|
-| ![MRR and ARR growth](docs/images/07_csv_mrr_arr_growth.png) | ![Subscriber mix](docs/images/08_csv_subscriber_mix.png) |
 
 | LTV vs. CAC by billing plan | Burn vs. cash balance |
 |---|---|
