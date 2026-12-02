@@ -318,11 +318,13 @@ Computed directly from `Cleaned_SaaS_Metrics.csv` with pandas, independent of Po
 | Burn multiple | n/a | **2.34×** (mean over 59 months: 11.6×) |
 | Ending cash | $0.94M | **$1.00M** |
 
-| LTV vs. CAC by billing plan | Burn vs. cash balance |
-|---|---|
-| <img width="2200" height="1040" alt="09_csv_ltv_cac" src="https://github.com/user-attachments/assets/1ac42d45-e75c-4a23-b857-28dbc695d39c" />
- | <img width="2200" height="1040" alt="10_csv_burn_vs_cash" src="https://github.com/user-attachments/assets/d7d88b88-7444-47c3-bae5-a0ccf4fc4315" />
- |
+**LTV vs. CAC by billing plan**
+
+<img width="100%" alt="LTV and CAC by billing plan" src="https://github.com/user-attachments/assets/1ac42d45-e75c-4a23-b857-28dbc695d39c" />
+
+**Burn vs. cash balance**
+
+<img width="100%" alt="Burn versus cash balance" src="https://github.com/user-attachments/assets/d7d88b88-7444-47c3-bae5-a0ccf4fc4315" />
 
 **The honest read**
 
