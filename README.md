@@ -1,4 +1,4 @@
-![SaaS Executive KPI Analytics: Excel model to Python ETL to PostgreSQL to Power BI](docs/images/00_hero_banner.png)
+<img width="2800" height="680" alt="00_hero_banner" src="https://github.com/user-attachments/assets/57e3fb8c-e9b5-45d3-acc6-bf92633d730b" />
 
 <div align="center">
 
