@@ -94,7 +94,7 @@ Open `pbix/SaaS_Executive_KPI_Dashboard.pbix` in Power BI Desktop. The data is e
 
 ## Architecture
 
-![Data flow: Excel model to build script to CSV, then PostgreSQL and Streamlit; Power BI imports PostgreSQL plus hand-defined tables](docs/images/01_architecture.png)
+<img width="1568" height="675" alt="01_architecture" src="https://github.com/user-attachments/assets/428b26e3-7b86-45db-8430-8161b16127f1" />
 
 | Stage | Artifact | What happens |
 |---|---|---|
