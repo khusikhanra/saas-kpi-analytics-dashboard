@@ -219,7 +219,7 @@ The `.pbix` in this repo is **exactly as built; nothing was patched**. Its seman
 | 8 | **Mixed currency and mislabeled visuals.** | Unit Economics shows ₹ with Indian digit grouping; other pages use $ or no symbol. The "Trailing 12 Months" chart plots 4 hand-defined dates (Jan–Apr 2025). The Executive Summary donut titled "Revenue Composition (This Year)" shows 5-year totals: $49.34M = $36.05M monthly plan + $13.29M annual plan. | Inconsistent or misleading labels. |
 | 9 | **Refresh is unsupported.** | Queries target `localhost` / `saas_kpi_dashboard`. The model expects ISO **text** dates and two extra columns on `view_monthly_revenue` (`Cohort Month`, `Months Elapsed`) that no script in this repo creates. | The file opens with embedded data, but a refresh against a database built from `sql/` needs remapping. |
 
-![Bar comparison of seven dashboard cards against the model's own values for Dec 2028](docs/images/11_audit_cards_vs_model.png)
+<img width="1568" height="740" alt="11_audit_cards_vs_model" src="https://github.com/user-attachments/assets/a1f3c0c3-6a47-4c86-a286-7c424fef1657" />
 
 
 None of this changes the pipeline's output (the CSV and SQL views are verified), but findings 2 to 4 should be fixed before the report is shown as an executive artifact.
