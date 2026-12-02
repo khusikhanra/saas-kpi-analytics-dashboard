@@ -181,7 +181,7 @@ Sample output for the final month (`SELECT * FROM view_executive_kpis ORDER BY d
 
 The report has five pages: Executive Summary, Revenue & Subscribers, Unit Economics, Financials & Cash Flow, and About / Info. The Executive Summary is shown below **as shipped (v1), including the issues documented in the [audit](#audit-of-the-shipped-power-bi-report-v1)**, so do not read its headline cards as model outputs. Open the `.pbix` to see the other pages.
 
-![Executive Summary page of the Power BI report: KPI cards, MRR and subscriber trends, revenue vs expenses, revenue composition and key insights](docs/images/02_dashboard_executive_summary.png)
+<img width="1200" height="675" alt="02_dashboard_executive_summary" src="https://github.com/user-attachments/assets/5ce1188a-a5d2-4cc1-88c8-f1afebca4dca" />
 
 ### How the model is wired
 
