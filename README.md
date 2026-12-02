@@ -320,7 +320,9 @@ Computed directly from `Cleaned_SaaS_Metrics.csv` with pandas, independent of Po
 
 | LTV vs. CAC by billing plan | Burn vs. cash balance |
 |---|---|
-| ![LTV and CAC by plan](docs/images/09_csv_ltv_cac.png) | ![Burn versus cash balance](docs/images/10_csv_burn_vs_cash.png) |
+| <img width="2200" height="1040" alt="09_csv_ltv_cac" src="https://github.com/user-attachments/assets/1ac42d45-e75c-4a23-b857-28dbc695d39c" />
+ | <img width="2200" height="1040" alt="10_csv_burn_vs_cash" src="https://github.com/user-attachments/assets/d7d88b88-7444-47c3-bae5-a0ccf4fc4315" />
+ |
 
 **The honest read**
 
